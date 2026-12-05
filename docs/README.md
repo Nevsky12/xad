@@ -25,4 +25,5 @@ which is imported to the website at [xcelerit.com/xad/docs](https://www.xcelerit
 * [Exceptions](ref/exceptions.md)
 * [Hessian](ref/hessian.md)
 * [Jacobian](ref/jacobian.md)
+* [Sparse Jacobian](ref/sparse.md)
 * [Version Information](ref/version.md)

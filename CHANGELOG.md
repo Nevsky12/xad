@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Sparse Jacobians (`XAD/SparseJacobian.hpp`): `SparsityPattern` in CSR form, `SparseJacobianPlan`, which colours the rows (adjoint mode) or columns (forward mode) of the pattern once, and `computeSparseJacobian`, which computes all rows or columns of a colour in one sweep and returns the non-zero entries in CSR order, with sample `SparseDerivatives`
+
 - Sample `KalmanFilter`: maximum-likelihood estimation of an AR(1)-plus-noise state-space model with the Kalman filter in adjoint mode, handling missing observations by skipping the measurement update branch, validated against central finite differences and fitted with BFGS
 
 ### Changed
