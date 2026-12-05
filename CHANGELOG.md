@@ -12,9 +12,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Sparse Jacobians (`XAD/SparseJacobian.hpp`): `SparsityPattern` in CSR form, `SparseJacobianPlan`, which colours the rows (adjoint mode) or columns (forward mode) of the pattern once, and `computeSparseJacobian`, which computes all rows or columns of a colour in one sweep and returns the non-zero entries in CSR order, with sample `SparseDerivatives`
 
+- Sparse Hessians (`XAD/SparseHessian.hpp`): `SparseHessianPlan`, which star-colours a square pattern (for example the lower triangle) once, and `computeSparseHessian`, which computes the columns of several colours per forward-over-adjoint recording and returns the entries of the pattern in CSR order
+
 - Sample `KalmanFilter`: maximum-likelihood estimation of an AR(1)-plus-noise state-space model with the Kalman filter in adjoint mode, handling missing observations by skipping the measurement update branch, validated against central finite differences and fitted with BFGS
 
 ### Changed
+
+- The mode `forward:4:adjoint:1` (`Tape<FReal<double, 4>>`) is compiled into the library by default, for sparse Hessians with four directions per recording
 
 ### Deprecated
 

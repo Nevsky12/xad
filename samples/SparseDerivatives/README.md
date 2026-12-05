@@ -2,7 +2,9 @@
 
 Computes the sparse Jacobian of the collocation defects of a damped pendulum with the sparse
 Jacobian drivers (`XAD/SparseJacobian.hpp`), once in adjoint mode and once in forward mode, and
-checks the entries against the dense Jacobian from `computeJacobian`. The sample
+the sparse Hessian of the Lagrangian with the sparse Hessian driver (`XAD/SparseHessian.hpp`).
+All entries are checked against the dense matrices from `computeJacobian` and
+`computeHessian`. The sample
 [SparseJacobian](../SparseJacobian) shows the same colouring idea done by hand for a tridiagonal
 Jacobian.
 
@@ -31,6 +33,13 @@ entry, so they can be computed together in one sweep and their entries read back
 Which mode needs fewer colours depends on the pattern, so it is worth comparing
 `getNumColours()` of both plans.
 
+An optimiser such as Ipopt also needs the Hessian of the Lagrangian `sum_i w_i d_i(x)` in its
+lower triangle. Only the sine terms and the products `c omega` have second derivatives, so the
+pattern holds the diagonal entries of the angles and the entries `(c, omega_k)`. A
+`SparseHessianPlan` star-colours this pattern: the angles are coupled to nothing and the omegas
+only through `c`, so two colours are enough, and `AReal<FReal<double, 4>>` computes the whole
+Hessian in one recording instead of one per input.
+
 ## Build and run
 
     cmake -S . -B build
@@ -48,3 +57,5 @@ platforms:
     Jacobian: 200 x 203, 900 non-zero entries
     rows (adjoint): 100 colours, 25 sweeps, max relative error 0 (OK)
     columns (forward): 5 colours, 1 sweep, max relative error 1.73472e-18 (OK)
+    Hessian of the Lagrangian: 203 x 203, 202 non-zero entries in the lower triangle
+    Hessian (forward over adjoint): 2 colours, 1 recording, max relative error 0 (OK)
