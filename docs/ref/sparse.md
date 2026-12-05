@@ -1,10 +1,11 @@
-# Sparse Jacobian
+# Sparse Jacobian and Hessian
 
 ## Overview
 
 `XAD/SparseJacobian.hpp` computes the structurally non-zero entries of a sparse Jacobian matrix
-with fewer sweeps than the dense [`computeJacobian`](jacobian.md). It is not included by
-`XAD/XAD.hpp`.
+with fewer sweeps than the dense [`computeJacobian`](jacobian.md), and `XAD/SparseHessian.hpp`
+those of a sparse Hessian matrix with fewer recordings than the dense
+[`computeHessian`](hessian.md). Neither header is included by `XAD/XAD.hpp`.
 
 The user gives the sparsity pattern of the Jacobian. Rows (adjoint mode) or columns (forward
 mode) that share no entry get the same colour, and all rows or columns of one colour are computed
@@ -17,7 +18,7 @@ With an active type of `N` lanes, `N` colours are computed per sweep, so a Jacob
 `SparsityPattern` holds the positions of the non-zero entries of a matrix in compressed sparse
 row (CSR) form. The entries of row `i` are in the columns
 `getColIndex()[getRowStart()[i]]` to `getColIndex()[getRowStart()[i + 1] - 1]`, in increasing
-order. Sparse Jacobian values are stored in the same order.
+order. Sparse Jacobian and Hessian values are stored in the same order.
 
 ```c++
 // from (row, column) pairs, in any order; repeated pairs count once
@@ -122,6 +123,56 @@ the pattern that are zero at `x` are returned as zero. A size mismatch between t
   multiplies all lanes of an adjoint (zero times infinity). With such functions, use `N = 1`
   or forward mode.
 
+## Sparse Hessian
+
+```c++
+template <class AD>
+class SparseHessianPlan
+{
+  public:
+    explicit SparseHessianPlan(SparsityPattern pattern);
+    const SparsityPattern& getPattern() const;
+    unsigned getNumColours() const;
+};
+
+template <class AD, class F>
+void computeSparseHessian(const std::vector<AD>& x, F&& foo,
+                          const SparseHessianPlan<AD>& plan,
+                          std::vector<T>& values,
+                          typename AD::tape_type* tape = AD::tape_type::getActive());
+```
+
+`AD` is a forward-over-adjoint type with `K` tangent directions, `AReal<FReal<T, K>>` or
+`ARealDirect<FRealDirect<T, K>>`, and `foo` is a scalar function
+`AD foo(std::vector<AD>&)`.
+
+The pattern is square, with one row per input. Its entries and their mirror images must hold
+every off-diagonal entry of the Hessian that can be non-zero, so the lower triangle, as
+asked by solvers such as Ipopt, is enough; values are returned only for the entries of the
+pattern, in its CSR order. The plan colours the inputs with a greedy star colouring (a variant
+of Gebremedhin, Manne and Pothen, SIAM Review 47(4), 2005, Algorithm 4.1): inputs that share an
+entry get different colours, and no path of four inputs uses only two colours. Every entry can
+then be read directly from the products of the Hessian with one seed vector per colour, and fewer
+colours can be needed than for the columns of a general matrix: an arrowhead pattern (a diagonal
+plus a dense last row and column) needs two, where a column colouring needs one per column. A
+missing off-diagonal entry gives wrong values for other entries, and this is not checked.
+
+`foo` is recorded once for every `K` colours, on new variables with the values of `x`
+whose tangents are seeded with these colours, and one adjoint sweep runs per recording. The tape
+is handled as in adjoint mode for Jacobians: it must be active, its previous recording is
+discarded, and a temporary tape is used if none is given and none is active. A pattern without
+entries needs no recording, so `foo` is not called. A pattern that is not square or does not
+match `x` throws [`OutOfRange`](exceptions.md).
+
+The tape type `Tape<FReal<T, K>>` must be in the XAD library: `K` = 1 and, for `double`,
+`K` = 4 are compiled by default; other widths can be added with `XAD_EXTRA_MODES` (for example
+`forward:8:adjoint:1`). For `ARealDirect<FRealDirect<T, K>>`, only `K` = 1 is compiled.
+
+Only forward-over-adjoint types are supported: one recording gives a whole column `H s` for each
+of the `K` seeds, whereas forward over forward gives one second directional derivative per
+evaluation. As in adjoint mode for Jacobians, with `K > 1` a partial derivative that is infinite
+or NaN at `x` can make entries of other colours computed in the same recording NaN.
+
 ## Example Use
 
 ```c++
@@ -137,5 +188,18 @@ xad::computeSparseJacobian(x, foo, plan, values);
 // values = {dy0/dx0, dy0/dx1, dy1/dx1, dy1/dx2} = {2, 1, 1, cos(3)}
 ```
 
-The sample `samples/SparseDerivatives` compares both modes on the collocation defects of an
-optimal control problem.
+```c++
+// f = x0^2 x1 + sin(x2), Hessian ((2 x1, 2 x0, 0), (2 x0, 0, 0), (0, 0, -sin(x2)))
+typedef xad::AReal<xad::FReal<double, 4>> AD;
+xad::Tape<xad::FReal<double, 4>> tape;
+auto f = [](std::vector<AD>& x) { return x[0] * x[0] * x[1] + sin(x[2]); };
+xad::SparsityPattern lower(3, 3, {{0, 0}, {1, 0}, {2, 2}});
+xad::SparseHessianPlan<AD> plan(lower);  // 2 colours, 4 directions: 1 recording
+std::vector<AD> x = {1.0, 2.0, 3.0};
+std::vector<double> values;
+xad::computeSparseHessian(x, f, plan, values);
+// values = {4, 2, -sin(3)}
+```
+
+The sample `samples/SparseDerivatives` compares both Jacobian modes on the collocation defects
+of an optimal control problem and computes the Hessian of its Lagrangian.

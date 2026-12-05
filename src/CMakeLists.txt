@@ -55,7 +55,8 @@ set(XAD_MODES
     "adjoint:2:forward:2"
     "adjoint:2:forward:4"
     "adjoint:1:adjoint:2"
-    "forward:2:adjoint:4")
+    "forward:2:adjoint:4"
+    "forward:4:adjoint:1")
 set(XAD_EXTRA_MODES "forward:2:adjoint:4:float" CACHE STRING
    "Additional Modes format (forward|adjoint):(N):(forward|adjoint):(M):(baseType);...")
 
@@ -141,6 +142,7 @@ set(public_headers
     XAD/RealDirect.hpp
     XAD/ReusableRange.hpp
     XAD/SparseColouring.hpp
+    XAD/SparseHessian.hpp
     XAD/SparseJacobian.hpp
     XAD/SparsityPattern.hpp
     XAD/StdCompatibility.hpp

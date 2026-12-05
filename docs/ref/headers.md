@@ -15,7 +15,7 @@ Among them are:
   the build options XAD was built with (see [Build Options](build-options.md)),
   and the export macros for a shared library build.
 
-There are four additional headers provided that can be included on demand:
+There are five additional headers provided that can be included on demand:
 
 * `XAD/StdCompatibility.hpp` - This header imports the XAD math functions
   into the `std` namespace, for compatibility reasons.
@@ -30,7 +30,9 @@ There are four additional headers provided that can be included on demand:
   function with multiple inputs and multiple outputs into the `xad` namespace.
 * `XAD/SparseJacobian.hpp` - Imports `SparsityPattern` and the methods for computing the
   non-zero entries of a sparse Jacobian matrix into the `xad` namespace
-  (see [Sparse Jacobian](sparse.md)).
+  (see [Sparse Jacobian and Hessian](sparse.md)).
+* `XAD/SparseHessian.hpp` - Imports the methods for computing the non-zero entries of a sparse
+  Hessian matrix into the `xad` namespace (see [Sparse Jacobian and Hessian](sparse.md)).
 
 ## Optional graph recording headers
 
