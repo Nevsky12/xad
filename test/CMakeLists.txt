@@ -48,6 +48,7 @@ set(testfiles
     PartialRollback_test.cpp
     Hessian_test.cpp
     Jacobian_test.cpp
+    SparseJacobian_test.cpp
     TypeTraits_test.cpp
     OperationsContainer_test.cpp
     FRealDirect_test.cpp

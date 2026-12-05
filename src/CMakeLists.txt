@@ -140,6 +140,9 @@ set(public_headers
     XAD/OperationsContainerPaired.hpp
     XAD/RealDirect.hpp
     XAD/ReusableRange.hpp
+    XAD/SparseColouring.hpp
+    XAD/SparseJacobian.hpp
+    XAD/SparsityPattern.hpp
     XAD/StdCompatibility.hpp
     XAD/Tape.hpp
     XAD/TapeContainer.hpp
